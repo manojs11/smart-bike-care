@@ -1,5 +1,6 @@
 package com.smartbikecare.config;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -17,6 +18,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.smartbikecare.security.JwtAuthFilter;
+
+import jakarta.servlet.DispatcherType;
 
 @Configuration
 public class SecurityConfig {
@@ -53,13 +56,16 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                 .requestMatchers(
+                    "/",
+                    "/error",
                     "/api/auth/**",
                     "/api/contact",
-                    "/api/garages/**",
-                    "/error"
+                    "/api/garages/**"
                 ).permitAll()
 
                 .anyRequest().authenticated()
@@ -81,8 +87,9 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
 
         config.setAllowedOrigins(
-            java.util.Arrays.stream(origins.split(","))
+            Arrays.stream(origins.split(","))
                 .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
                 .toList()
         );
 
@@ -96,7 +103,6 @@ public class SecurityConfig {
         ));
 
         config.setAllowedHeaders(List.of("*"));
-
         config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =
